@@ -93,6 +93,8 @@ Get-XdrTenantContext -Force
 | Get-XdrIdentityOnboardingStatus                             | Get onboarding status for Defender for Identity               |
 | Get-XdrIdentityServiceAccount                               | Retrieve service account information                          |
 | Get-XdrIdentityStatistic                                    | Get identity statistics                                       |
+| Get-XdrIdentityUser                                         | Resolve user identities across multiple workloads             |
+| Get-XdrIdentityUserTimeline                                 | Retrieve timeline of security events for a specific user      |
 | Get-XdrIncident                                             | Retrieve incidents with filtering and pagination              |
 | Get-XdrIncidentAssociatedAlert                              | Retrieve alerts associated with a specific incident           |
 | Get-XdrStreamingApiConfiguration                            | Get Streaming API configuration                               |
@@ -188,6 +190,31 @@ Get-XdrEndpointDevice -PageSize 50
 
 # Get all identities with automatic pagination
 Get-XdrIdentityIdentity -All
+
+# Resolve user identities with multiple identifier types
+Get-XdrIdentityUser -Upn "user@contoso.com"
+Get-XdrIdentityUser -AadId "a2307c5a-76df-4513-b575-0537842c1d8b"
+
+# Retrieve user identity timeline - last day of events
+Get-XdrIdentityUserTimeline -Upn "user@contoso.com"
+
+# Get 7 days of timeline events with specific event types
+Get-XdrIdentityUserTimeline -Upn "user@contoso.com" -LastNDays 7 -EventType "AccountLogon", "ProcessCreation"
+
+# List available event types for filtering
+Get-XdrIdentityUserTimeline -ListEventTypes
+
+# Retrieve timeline with date range
+Get-XdrIdentityUserTimeline -AadId "a2307c5a-76df-4513-b575-0537842c1d8b" -FromDate (Get-Date).AddDays(-30) -ToDate (Get-Date)
+
+# Include Sentinel UEBA anomaly events in timeline
+Get-XdrIdentityUserTimeline -Upn "user@contoso.com" -LastNDays 30 -IncludeSentinelEvents
+
+# Pipe user object to get timeline
+Get-XdrIdentityUser -Upn "user@contoso.com" | Get-XdrIdentityUserTimeline -LastNDays 7
+
+# Export timeline events to JSON file
+Get-XdrIdentityUserTimeline -Upn "user@contoso.com" -LastNDays 90 -ExportPath "C:\Reports\user_timeline.json"
 
 # Get custom collection rules
 Get-XdrEndpointConfigurationCustomCollectionRule
